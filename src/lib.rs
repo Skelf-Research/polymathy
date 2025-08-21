@@ -1,10 +1,10 @@
-//! # Polymath
+//! # Polymathy
 //! A high-performance web service that processes search queries, retrieves relevant content,
 //! and performs semantic chunking and embedding operations.
 //!
 //! ## Overview
 //!
-//! Polymath is a Rust library that provides functionality for:
+//! Polymathy is a Rust library that provides functionality for:
 //! - Processing search queries through SearxNG integration
 //! - Retrieving and processing web content
 //! - Performing semantic chunking of content
@@ -24,12 +24,12 @@
 //! Add this to your `Cargo.toml`:
 //! ```toml
 //! [dependencies]
-//! polymath = { path = "." }
+//! polymathy = { path = "." }
 //! ```
 //!
 //! Then use it in your code:
 //! ```rust
-//! use polymath::run;
+//! use polymathy::run;
 //!
 //! #[tokio::main]
 //! async fn main() -> std::io::Result<()> {

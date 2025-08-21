@@ -1,14 +1,14 @@
-# Polymath: High-Performance Web Search Service
+# Polymathy: High-Performance Web Search Service
 
-[![Crates.io](https://img.shields.io/crates/v/polymath)](https://crates.io/crates/polymath)
-[![Documentation](https://docs.rs/polymath/badge.svg)](https://docs.rs/polymath)
-[![License](https://img.shields.io/crates/l/polymath)](https://github.com/sokratis-xyz/polymath/blob/main/LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/polymathy)](https://crates.io/crates/polymathy)
+[![Documentation](https://docs.rs/polymathy/badge.svg)](https://docs.rs/polymathy)
+[![License](https://img.shields.io/crates/l/polymathy)](https://github.com/sokratis-xyz/polymathy/blob/main/LICENSE)
 
 A high-performance web service that processes search queries, retrieves relevant content, and performs semantic chunking and embedding operations. This is similar to what perplexity.ai does.
 
-## 🌟 What Does Polymath Do?
+## 🌟 What Does Polymathy Do?
 
-Polymath is a web service that enhances traditional search by providing intelligent content processing capabilities:
+Polymathy is a web service that enhances traditional search by providing intelligent content processing capabilities:
 
 1. **Search Enhancement**: Takes a user query and retrieves relevant results from SearxNG (a privacy-respecting metasearch engine)
 2. **Content Processing**: For each search result, it fetches the content and breaks it down into semantic chunks
@@ -39,29 +39,29 @@ This approach allows users to get direct answers from search results rather than
 
 #### As a Binary
 
-You can install the `polymath` binary directly using `cargo`:
+You can install the `polymathy` binary directly using `cargo`:
 
 ```bash
 cargo install --path .
 ```
 
-This will install the `polymath` binary in your `~/.cargo/bin` directory. You can then run it from anywhere.
+This will install the `polymathy` binary in your `~/.cargo/bin` directory. You can then run it from anywhere.
 
 #### As a Library
 
-To use Polymath as a library in your Rust project, add this to your `Cargo.toml`:
+To use Polymathy as a library in your Rust project, add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-polymath = { git = "https://github.com/sokratis-xyz/polymath" }
+polymathy = { git = "https://github.com/sokratis-xyz/polymathy" }
 ```
 
 ### Running from Source
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/sokratis-xyz/polymath.git
-cd polymath
+git clone https://github.com/sokratis-xyz/polymathy.git
+cd polymathy
 ```
 
 2. Create a `.env` file in the project root with the following variables:
@@ -74,7 +74,11 @@ SERVER_PORT=8080
 
 3. Build and run the project:
 ```bash
+# Using cargo run (recommended)
 cargo run --release
+
+# Or explicitly specify the binary name
+cargo run --bin polymathy --release
 ```
 
 The service will be available at `http://localhost:8080` (or your configured host/port).
@@ -133,7 +137,7 @@ The service is built using:
 
 ### Library Structure
 
-Polymath is organized into the following modules:
+Polymathy is organized into the following modules:
 
 - `search`: Handles search query processing
 - `content`: Manages content processing and chunking
