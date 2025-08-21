@@ -10,7 +10,7 @@ authors = ["Dipankar Sarkar <me@dipankar.name>"]
 
 readme = "README.md"
 keywords = ["search", "embedding", "vector", "ai", "web-service"]
-categories = ["web-programming::http-server", "science"]
+categories = ["web-programming::http-server", "data", "ai"]
 
 [[bin]]
 name = "polymath"
