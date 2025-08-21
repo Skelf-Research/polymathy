@@ -1,54 +1,37 @@
-use std::sync::Arc;
+//! API endpoints and server implementation.
+//!
+//! This module handles:
+//! - HTTP server setup and configuration
+//! - API endpoint definitions
+//! - Request/response handling
+//! - OpenAPI documentation generation
 
-use actix_web::{web, App, HttpServer, Responder, HttpResponse};
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use actix_web::{web, App, HttpServer, HttpResponse};
+use serde_json::Value;
 use futures::future::join_all;
-use log::{debug, info, warn};
-
-use anyhow::{Result, Context};
+use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
-use usearch::{Index, IndexOptions, MetricKind, ScalarKind, new_index};
-use std::sync::Mutex;
+use usearch::Index;
+use log::debug;
+use anyhow::{Result, Context};
+use std::env;
+use dotenv::dotenv;
 
-use schemars::JsonSchema;
+use crate::search::{SearchQuery, ProcessedContent};
+use crate::index::create_index;
+
 use actix_web::middleware::Logger;
 
-use apistos::{api_operation, ApiComponent};
+use apistos::api_operation;
 use apistos::app::{BuildConfig, OpenApiWrapper};
 use apistos::info::Info;
 use apistos::server::Server;
 use apistos::spec::Spec;
-use apistos::web::{get, post, resource, scope};
+use apistos::web::{get, resource, scope};
 use apistos::{RapidocConfig, RedocConfig, ScalarConfig, SwaggerUIConfig};
 
-use dotenv::dotenv;
-use std::env;
-
-#[derive(Debug, Serialize, Deserialize, Clone,JsonSchema, ApiComponent)]
-struct SearchQuery {
-    q: String
-}
-
-
-#[derive(Debug, Serialize, Deserialize, Clone,JsonSchema, ApiComponent)]
-struct Config {
-    chunking_type: String,
-    chunking_size: usize,
-    embedding_model: String,
-}
-
-#[derive(Debug, Serialize, Deserialize,JsonSchema, ApiComponent)]
-struct ProcessedContent {
-    url: String,
-    config: Config,
-    chunks: HashMap<usize, String>,
-    embeddings: HashMap<usize, Vec<f32>>,
-    error: Option<String>,
-}
-
-async fn process_search_results(search_results: Value, index: Arc<Mutex<Index>>) -> Result<HashMap<u64, (String, String)>> {
-
+/// Processes search results by fetching content from URLs, chunking it, and generating embeddings.
+async fn process_search_results(search_results: Value, _index: Arc<Mutex<Index>>) -> Result<HashMap<u64, (String, String)>> {
     let chunk_map: Arc<Mutex<HashMap<u64, (String, String)>>> = Arc::new(Mutex::new(HashMap::new()));
     let chunk_counter: Arc<Mutex<u64>> = Arc::new(Mutex::new(0));
 
@@ -63,10 +46,10 @@ async fn process_search_results(search_results: Value, index: Arc<Mutex<Index>>)
 
             let chunk_map = Arc::clone(&chunk_map);
             let chunk_counter = Arc::clone(&chunk_counter);
-            let index = Arc::clone(&index);
+            let _index = Arc::clone(&_index);
 
             async move {
-                let params = json!({
+                let params = serde_json::json!({
                     "config": {
                         "chunking_size": 100,
                         "chunking_type": "words",
@@ -118,7 +101,7 @@ async fn process_search_results(search_results: Value, index: Arc<Mutex<Index>>)
                 // Add each chunk and its corresponding embedding to the index
                 for (chunk_id, chunk_text) in &processed_content.chunks {
                     log::debug!("Step 1 {}", url);
-                    let embedding = match processed_content.embeddings.get(chunk_id) {
+                    let _embedding = match processed_content.embeddings.get(chunk_id) {
                         Some(embedding) => embedding,
                         None => {
                             log::debug!("Embedding not found for chunk {} in URL {}", chunk_id, url);
@@ -148,6 +131,8 @@ async fn process_search_results(search_results: Value, index: Arc<Mutex<Index>>)
     Ok(chunk_map_clone)
 }
 
+/// The main search endpoint.
+/// It takes a search query, retrieves search results, processes them, and returns a map of chunks.
 #[api_operation(summary = "Process a query and return processed content")]
 async fn search_and_index(
     query: web::Query<SearchQuery>,
@@ -155,19 +140,9 @@ async fn search_and_index(
     let searxng_url = env::var("SEARXNG_URL").expect("SEARXNG_URL must be set");
     let client = reqwest::Client::new();
 
-    let options = IndexOptions {
-        dimensions: 384, // Set the dimensions to match the embedding size
-        metric: MetricKind::IP,
-        quantization: ScalarKind::F32,
-        connectivity: 0,
-        expansion_add: 0,
-        expansion_search: 0,
-        multi: false,
-    };
-    
-    let index: Arc<Mutex<Index>> = Arc::new(Mutex::new(new_index(&options).unwrap()));
+    let index: Arc<Mutex<Index>> = Arc::new(Mutex::new(create_index()));
 
-    log::debug!("Search results is being called");
+    debug!("Search results is being called");
 
     let search_results: Value = client
         .get(searxng_url)
@@ -179,19 +154,24 @@ async fn search_and_index(
         .await
         .map_err(actix_web::error::ErrorInternalServerError)?;
     
-    log::debug!("Search results are in");
+    debug!("Search results are in");
 
     let chunk_map = process_search_results(search_results, Arc::clone(&index))
         .await
         .map_err(actix_web::error::ErrorInternalServerError)?;
     
-    log::debug!("Processed search results");
+    debug!("Processed search results");
 
     Ok(HttpResponse::Ok().json(chunk_map))
 }
 
-#[actix_web::main]
-async fn main() -> std::io::Result<()> {
+/// Runs the Polymath web service.
+/// This function initializes the logger, loads environment variables, and starts the Actix web server.
+///
+/// # Returns
+///
+/// A `std::io::Result<()>` indicating success or failure of the server startup.
+pub async fn run() -> std::io::Result<()> {
     dotenv().ok(); // Load .env file
     env_logger::init();
 
@@ -200,7 +180,6 @@ async fn main() -> std::io::Result<()> {
     let bind_address = format!("{}:{}", host, port);
 
     HttpServer::new(move || {
-
         let spec = Spec {
             info: Info {
               title: "Polymath API".to_string(),
@@ -228,9 +207,8 @@ async fn main() -> std::io::Result<()> {
             .with(RapidocConfig::new(&"/rapidoc"))
             .with(RedocConfig::new(&"/redoc"))
             .with(ScalarConfig::new(&"/scalar"))
-            .with(SwaggerUIConfig::new(&"/swagger")),
+            .with(SwaggerUIConfig::new(&"/swagger"))
         )
-
     })
     .bind(bind_address)?
     .run()

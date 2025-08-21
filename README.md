@@ -1,16 +1,30 @@
-# Polymath : High performance web search service
+# Polymath: High-Performance Web Search Service
 
-A high-performance web service that processes search queries, retrieves relevant content, and performs semantic chunking and embedding operations. This is similar to what perplexity.ai does. 
+[![Crates.io](https://img.shields.io/crates/v/polymath)](https://crates.io/crates/polymath)
+[![Documentation](https://docs.rs/polymath/badge.svg)](https://docs.rs/polymath)
+[![License](https://img.shields.io/crates/l/polymath)](https://github.com/sokratis-xyz/polymath/blob/main/LICENSE)
 
-## 🌟 Features
+A high-performance web service that processes search queries, retrieves relevant content, and performs semantic chunking and embedding operations. This is similar to what perplexity.ai does.
 
-- Search query processing using SearxNG integration
-- Content chunking and embedding generation
-- Vector similarity search using USearch
-- OpenAPI documentation with multiple UI options (Swagger, Redoc, RapiDoc)
-- Asynchronous processing of multiple URLs
-- Environment-based configuration
-- Comprehensive logging system
+## 🌟 What Does Polymath Do?
+
+Polymath is a web service that enhances traditional search by providing intelligent content processing capabilities:
+
+1. **Search Enhancement**: Takes a user query and retrieves relevant results from SearxNG (a privacy-respecting metasearch engine)
+2. **Content Processing**: For each search result, it fetches the content and breaks it down into semantic chunks
+3. **AI-Powered Embeddings**: Generates vector embeddings for each chunk using machine learning models
+4. **Intelligent Indexing**: Stores these embeddings in a vector database for similarity search
+5. **Enhanced Results**: Returns not just links, but actual relevant content chunks with their sources
+
+This approach allows users to get direct answers from search results rather than just links to potentially relevant pages.
+
+## 🎯 Use Cases
+
+- **Research Assistants**: Quickly extract relevant information from multiple sources
+- **Content Summarization**: Get key points from multiple articles on a topic
+- **Knowledge Base Building**: Create structured knowledge from unstructured web content
+- **AI-Powered Search**: Enable semantic search across web content
+- **Content Curation**: Automatically collect and organize information on specific topics
 
 ## 🚀 Getting Started
 
@@ -22,6 +36,27 @@ A high-performance web service that processes search queries, retrieves relevant
 - Environment variables configuration
 
 ### Installation
+
+#### As a Binary
+
+You can install the `polymath` binary directly using `cargo`:
+
+```bash
+cargo install --path .
+```
+
+This will install the `polymath` binary in your `~/.cargo/bin` directory. You can then run it from anywhere.
+
+#### As a Library
+
+To use Polymath as a library in your Rust project, add this to your `Cargo.toml`:
+
+```toml
+[dependencies]
+polymath = { git = "https://github.com/sokratis-xyz/polymath" }
+```
+
+### Running from Source
 
 1. Clone the repository:
 ```bash
@@ -37,13 +72,7 @@ SERVER_HOST=127.0.0.1
 SERVER_PORT=8080
 ```
 
-3. Build the project:
-```bash
-cargo build --release
-```
-
-### Running the Service
-
+3. Build and run the project:
 ```bash
 cargo run --release
 ```
@@ -63,7 +92,17 @@ Parameters:
 
 Response: Returns a map of processed content chunks with their associated URLs and text.
 
+Example response:
+```json
+{
+  "0": ["https://example.com/article1", "This is a relevant chunk from the first article"],
+  "1": ["https://example.com/article2", "This is another relevant chunk from a different article"]
+}
+```
+
 ## 📚 Documentation
+
+### API Documentation
 
 The API documentation is available at the following endpoints:
 
@@ -72,6 +111,14 @@ The API documentation is available at the following endpoints:
 - RapiDoc: `/rapidoc`
 - Scalar: `/scalar`
 - OpenAPI JSON: `/openapi.json`
+
+### Library Documentation
+
+Rust documentation can be generated and viewed using:
+
+```bash
+cargo doc --open
+```
 
 ## 🛠 Technical Details
 
@@ -84,12 +131,15 @@ The service is built using:
 - Tokio for async runtime
 - Reqwest for HTTP client operations
 
-### Key Components
+### Library Structure
 
-1. **Search Processing**: Handles search queries through SearxNG integration
-2. **Content Processing**: Chunks content and generates embeddings
-3. **Vector Indexing**: Manages similarity search using USearch
-4. **Concurrent Processing**: Processes multiple URLs simultaneously using Tokio
+Polymath is organized into the following modules:
+
+- `search`: Handles search query processing
+- `content`: Manages content processing and chunking
+- `embedding`: Handles embedding generation
+- `index`: Manages vector indexing
+- `api`: Defines API endpoints and server implementation
 
 ### Configuration
 
@@ -108,31 +158,6 @@ Contributions are welcome! Please feel free to submit pull requests.
 3. Commit your changes (`git commit -m 'Add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the GNU General Public License v3.0 (GPL-3.0) - see below for a summary:
-
-GNU General Public License v3.0 (GPL-3.0)
-
-Permissions:
-- Commercial use
-- Distribution
-- Modification
-- Patent use
-- Private use
-
-Conditions:
-- Disclose source
-- License and copyright notice
-- Same license
-- State changes
-
-Limitations:
-- Liability
-- Warranty
-
-For the full license text, see [LICENSE](LICENSE) or visit https://www.gnu.org/licenses/gpl-3.0.en.html
 
 ## 📧 Contact
 

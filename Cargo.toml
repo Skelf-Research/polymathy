@@ -2,6 +2,23 @@
 name = "polymath"
 version = "0.1.0"
 edition = "2021"
+description = "A high-performance web service that processes search queries, retrieves relevant content, and performs semantic chunking and embedding operations"
+license = "GPL-3.0"
+repository = "https://github.com/sokratis-xyz/polymath"
+documentation = "https://docs.rs/polymath"
+authors = ["Dipankar Sarkar <me@dipankar.name>"]
+
+readme = "README.md"
+keywords = ["search", "embedding", "vector", "ai", "web-service"]
+categories = ["web-programming::http-server", "science"]
+
+[[bin]]
+name = "polymath"
+path = "src/bin/polymath.rs"
+
+[lib]
+name = "polymath"
+path = "src/lib.rs"
 
 [dependencies]
 actix-web = "4.0"
