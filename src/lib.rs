@@ -39,15 +39,11 @@
 //!
 //! ## Modules
 //!
-//! - [`search`]: Handles search query processing
-//! - [`content`]: Manages content processing and chunking
-//! - [`embedding`]: Handles embedding generation
-//! - [`index`]: Manages vector indexing
-//! - [`api`]: Defines API endpoints and documentation
+//! - [`search`]: Handles search query processing and data structures
+//! - [`index`]: Manages vector indexing with USearch
+//! - [`api`]: Defines API endpoints and server implementation
 
 pub mod search;
-pub mod content;
-pub mod embedding;
 pub mod index;
 pub mod api;
 

@@ -1,168 +1,162 @@
-# Polymathy: High-Performance Web Search Service
+# Polymathy
 
-[![Crates.io](https://img.shields.io/crates/v/polymathy)](https://crates.io/crates/polymathy)
+**Turn search results into answers.**
+
+[![Crates.io](https://img.shields.io/crates/v/polymathy.svg)](https://crates.io/crates/polymathy)
 [![Documentation](https://docs.rs/polymathy/badge.svg)](https://docs.rs/polymathy)
-[![License](https://img.shields.io/crates/l/polymathy)](https://github.com/sokratis-xyz/polymathy/blob/main/LICENSE)
+[![License: GPL-3.0](https://img.shields.io/crates/l/polymathy.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
 
-A high-performance web service that processes search queries, retrieves relevant content, and performs semantic chunking and embedding operations. This is similar to what perplexity.ai does.
+---
 
-## 🌟 What Does Polymathy Do?
+Polymathy is a Rust web service that transforms traditional search into an answer engine. Instead of returning a list of links, it fetches content from search results, chunks it semantically, and returns the actual information you're looking for.
 
-Polymathy is a web service that enhances traditional search by providing intelligent content processing capabilities:
+Think of it as the backend for building your own Perplexity-style search experience.
 
-1. **Search Enhancement**: Takes a user query and retrieves relevant results from SearxNG (a privacy-respecting metasearch engine)
-2. **Content Processing**: For each search result, it fetches the content and breaks it down into semantic chunks
-3. **AI-Powered Embeddings**: Generates vector embeddings for each chunk using machine learning models
-4. **Intelligent Indexing**: Stores these embeddings in a vector database for similarity search
-5. **Enhanced Results**: Returns not just links, but actual relevant content chunks with their sources
+## How It Works
 
-This approach allows users to get direct answers from search results rather than just links to potentially relevant pages.
-
-## 🎯 Use Cases
-
-- **Research Assistants**: Quickly extract relevant information from multiple sources
-- **Content Summarization**: Get key points from multiple articles on a topic
-- **Knowledge Base Building**: Create structured knowledge from unstructured web content
-- **AI-Powered Search**: Enable semantic search across web content
-- **Content Curation**: Automatically collect and organize information on specific topics
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Rust (latest stable version)
-- SearxNG instance
-- Content processor service
-- Environment variables configuration
-
-### Installation
-
-#### As a Binary
-
-You can install the `polymathy` binary directly using `cargo`:
-
-```bash
-cargo install --path .
+```
+Query → SearxNG → URLs → Content Processor → Semantic Chunks → You
 ```
 
-This will install the `polymathy` binary in your `~/.cargo/bin` directory. You can then run it from anywhere.
+1. Your query hits SearxNG (privacy-respecting metasearch)
+2. Polymathy grabs the top 10 result URLs
+3. Each URL is sent to a content processor that extracts text, chunks it, and generates embeddings
+4. You get back actual content snippets with their sources
 
-#### As a Library
+## Quick Start
 
-To use Polymathy as a library in your Rust project, add this to your `Cargo.toml`:
-
-```toml
-[dependencies]
-polymathy = { git = "https://github.com/sokratis-xyz/polymathy" }
-```
-
-### Running from Source
-
-1. Clone the repository:
 ```bash
-git clone https://github.com/sokratis-xyz/polymathy.git
+git clone https://github.com/skelfresearch/polymathy.git
 cd polymathy
+
+# Configure your services
+cp sample.env .env
+# Edit .env with your SearxNG and processor URLs
+
+cargo run --release
 ```
 
-2. Create a `.env` file in the project root with the following variables:
+Hit the API:
+
+```bash
+curl "http://localhost:8080/v1/search?q=rust+async+patterns"
+```
+
+Response:
+
+```json
+{
+  "0": ["https://blog.rust-lang.org/...", "Async functions in Rust return a Future..."],
+  "1": ["https://tokio.rs/...", "Tokio provides an async runtime for Rust..."],
+  "2": ["https://example.com/...", "When working with async Rust, you'll often..."]
+}
+```
+
+## Requirements
+
+- **Rust 1.70+**
+- **SearxNG instance** - Either self-hosted or a [public instance](https://searx.space/)
+- **Content processor** - A service that handles chunking and embedding (you'll need to provide this)
+
+## Configuration
+
+Create a `.env` file:
+
 ```env
-SEARXNG_URL=http://your-searxng-instance/search
-PROCESSOR_URL=http://your-processor-service/process
+SEARXNG_URL=http://localhost:8888/search
+PROCESSOR_URL=http://localhost:8081/v1/process
 SERVER_HOST=127.0.0.1
 SERVER_PORT=8080
 ```
 
-3. Build and run the project:
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `SEARXNG_URL` | Yes | Your SearxNG search endpoint |
+| `PROCESSOR_URL` | Yes | Content processor endpoint |
+| `SERVER_HOST` | No | Defaults to `127.0.0.1` |
+| `SERVER_PORT` | No | Defaults to `8080` |
+
+## API
+
+### `GET /v1/search?q={query}`
+
+Returns a map of chunk IDs to `[source_url, content]` pairs.
+
+### Documentation UIs
+
+- `/swagger` - Swagger UI
+- `/redoc` - ReDoc
+- `/rapidoc` - RapiDoc
+- `/scalar` - Scalar
+- `/openapi.json` - Raw spec
+
+## Installation
+
+### From crates.io
+
+```toml
+[dependencies]
+polymathy = "0.2"
+```
+
+### From source
+
 ```bash
-# Using cargo run (recommended)
-cargo run --release
-
-# Or explicitly specify the binary name
-cargo run --bin polymathy --release
+cargo install --git https://github.com/skelfresearch/polymathy
 ```
 
-The service will be available at `http://localhost:8080` (or your configured host/port).
+### As a library
 
-## 🔍 API Endpoints
+```rust
+use polymathy::run;
 
-### Search Endpoint
-
-```
-GET /v1/search?q={query}
-```
-
-Parameters:
-- `q` (required): The search query string
-
-Response: Returns a map of processed content chunks with their associated URLs and text.
-
-Example response:
-```json
-{
-  "0": ["https://example.com/article1", "This is a relevant chunk from the first article"],
-  "1": ["https://example.com/article2", "This is another relevant chunk from a different article"]
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    run().await
 }
 ```
 
-## 📚 Documentation
+## Architecture
 
-### API Documentation
-
-The API documentation is available at the following endpoints:
-
-- Swagger UI: `/swagger`
-- Redoc: `/redoc`
-- RapiDoc: `/rapidoc`
-- Scalar: `/scalar`
-- OpenAPI JSON: `/openapi.json`
-
-### Library Documentation
-
-Rust documentation can be generated and viewed using:
-
-```bash
-cargo doc --open
+```
+src/
+├── lib.rs      # Public API exports
+├── api.rs      # HTTP server, endpoints, request handling
+├── search.rs   # Data structures (SearchQuery, ProcessedContent)
+├── index.rs    # USearch vector index (384-dim, inner product)
+└── bin/
+    └── polymath.rs  # Binary entry point
 ```
 
-## 🛠 Technical Details
+**Stack:** Actix-web, Tokio, USearch, Reqwest, Serde
 
-### Architecture
+## What This Isn't
 
-The service is built using:
-- Actix-web for the HTTP server
-- USearch for vector similarity search
-- Serde for serialization/deserialization
-- Tokio for async runtime
-- Reqwest for HTTP client operations
+Polymathy doesn't include:
 
-### Library Structure
+- A content processor (you need to build or provide one)
+- An embedding model (the processor handles this)
+- A complete RAG solution (it's one piece of the puzzle)
 
-Polymathy is organized into the following modules:
+It's infrastructure for building answer engines, not an out-of-the-box product.
 
-- `search`: Handles search query processing
-- `content`: Manages content processing and chunking
-- `embedding`: Handles embedding generation
-- `index`: Manages vector indexing
-- `api`: Defines API endpoints and server implementation
+## Documentation
 
-### Configuration
+Full documentation: **https://docs.skelfresearch.com/polymathy**
 
-The service uses the following configuration options for content processing:
-- Chunking size: 100 words
-- Embedding model: AllMiniLML6V2
-- Vector dimensions: 384
-- Metric: Inner Product (IP)
+Or run locally:
 
-## 🤝 Contributing
+```bash
+cd documentation
+pip install mkdocs-material
+mkdocs serve
+```
 
-Contributions are welcome! Please feel free to submit pull requests.
+## Contributing
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+PRs welcome. Please run `cargo fmt` and `cargo clippy` before submitting.
 
-## 📧 Contact
+## License
 
-support@sokratis.xyz
+GPL-3.0 - See [LICENSE](LICENSE)

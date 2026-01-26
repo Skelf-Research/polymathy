@@ -98,27 +98,19 @@ async fn process_search_results(search_results: Value, _index: Arc<Mutex<Index>>
 
                 log::debug!("Parsing starts {}", url);
 
-                // Add each chunk and its corresponding embedding to the index
+                // Add each chunk to the chunk map
                 for (chunk_id, chunk_text) in &processed_content.chunks {
-                    log::debug!("Step 1 {}", url);
-                    let _embedding = match processed_content.embeddings.get(chunk_id) {
-                        Some(embedding) => embedding,
-                        None => {
-                            log::debug!("Embedding not found for chunk {} in URL {}", chunk_id, url);
-                            continue;
-                        }
-                    };
-                    log::debug!("Step 2 {}", url);
+                    // Skip if no embedding exists for this chunk
+                    if !processed_content.embeddings.contains_key(chunk_id) {
+                        log::debug!("Embedding not found for chunk {} in URL {}", chunk_id, url);
+                        continue;
+                    }
+
                     let mut chunk_counter = chunk_counter.lock().unwrap();
                     let key: u64 = *chunk_counter;
-                    log::debug!("Step 3 {}", url);
-                    /*if let Err(e) = index.lock().unwrap().add(key, embedding) {
-                        log::debug!("Failed to add chunk {} to index for URL {}: {}", key, url, e);
-                        continue;
-                    }*/
                     chunk_map.lock().unwrap().insert(key, (processed_content.url.clone(), chunk_text.clone()));
                     *chunk_counter += 1;
-                    log::debug!("Added chunk to index: {}", key);
+                    log::debug!("Added chunk to map: {}", key);
                 }
                 Ok::<(), anyhow::Error>(())
             }
