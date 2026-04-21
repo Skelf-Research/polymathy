@@ -133,7 +133,6 @@ async fn tavily_search(query: &str) -> Result<Value, actix_web::Error> {
 
     let client = reqwest::Client::new();
     let body = serde_json::json!({
-        "api_key": api_key,
         "query": query,
         "max_results": 10,
         "search_depth": "basic"
@@ -141,6 +140,7 @@ async fn tavily_search(query: &str) -> Result<Value, actix_web::Error> {
 
     let response: Value = client
         .post("https://api.tavily.com/search")
+        .header("Authorization", format!("Bearer {}", api_key))
         .json(&body)
         .send()
         .await
@@ -159,7 +159,6 @@ async fn search_and_index(
     query: web::Query<SearchQuery>,
 ) -> actix_web::Result<HttpResponse> {
     let search_provider = env::var("SEARCH_PROVIDER").unwrap_or_else(|_| "searxng".to_string());
-    let client = reqwest::Client::new();
 
     let index: Arc<Mutex<Index>> = Arc::new(Mutex::new(create_index()));
 
@@ -170,6 +169,7 @@ async fn search_and_index(
             tavily_search(&query.q).await?
         }
         _ => {
+            let client = reqwest::Client::new();
             let searxng_url = env::var("SEARXNG_URL").expect("SEARXNG_URL must be set");
             client
                 .get(searxng_url)
