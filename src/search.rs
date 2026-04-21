@@ -28,6 +28,26 @@ pub struct Config {
     pub embedding_model: String,
 }
 
+/// Represents a single Tavily search result.
+#[derive(Debug, Serialize, Deserialize, Clone, JsonSchema, ApiComponent)]
+pub struct TavilyResult {
+    /// The URL of the search result
+    pub url: String,
+    /// The title of the search result
+    pub title: String,
+    /// The content snippet of the search result
+    pub content: String,
+    /// The relevance score
+    pub score: f64,
+}
+
+/// Represents the response from the Tavily search API.
+#[derive(Debug, Serialize, Deserialize, Clone, JsonSchema, ApiComponent)]
+pub struct TavilyResponse {
+    /// The list of search results
+    pub results: Vec<TavilyResult>,
+}
+
 /// Represents the processed content of a URL.
 #[derive(Debug, Serialize, Deserialize, JsonSchema, ApiComponent)]
 pub struct ProcessedContent {
