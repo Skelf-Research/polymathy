@@ -3,8 +3,9 @@ site_description: A high-performance web service for semantic search and content
 site_author: Dipankar Sarkar
 site_url: https://docs.skelfresearch.com/polymathy/
 
-repo_name: skelfresearch/polymathy
-repo_url: https://github.com/skelfresearch/polymathy
+repo_name: Skelf-Research/polymathy
+edit_uri: edit/main/documentation/docs/
+repo_url: https://github.com/Skelf-Research/polymathy
 
 theme:
   name: material
