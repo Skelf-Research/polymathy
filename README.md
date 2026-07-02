@@ -7,6 +7,12 @@
 [![License: GPL-3.0](https://img.shields.io/crates/l/polymathy.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
 
+<p align="center">
+  <a href="https://polymathy.skelfresearch.com"><b>Website</b></a> •
+  <a href="https://docs.skelfresearch.com/polymathy">Documentation</a> •
+  <a href="https://skelfresearch.com">Skelf Research</a>
+</p>
+
 ---
 
 Polymathy is a Rust web service that transforms traditional search into an answer engine. Instead of returning a list of links, it fetches content from search results, chunks it semantically, and returns the actual information you're looking for.
@@ -160,3 +166,15 @@ PRs welcome. Please run `cargo fmt` and `cargo clippy` before submitting.
 ## License
 
 GPL-3.0 - See [LICENSE](LICENSE)
+
+---
+
+## Part of Skelf Research
+
+`polymathy` is built by **[Skelf Research](https://skelfresearch.com)** — an independent UK AI research lab publishing production-grade open-source projects.
+
+🌐 [Website](https://polymathy.skelfresearch.com) · 📚 [Documentation](https://docs.skelfresearch.com/polymathy) · 🔬 [All projects](https://skelfresearch.com/projects) · 🤗 [Hugging Face](https://huggingface.co/skelfresearch)
+
+**Related projects:** [slorg](https://slorg.skelfresearch.com) (search that thinks first) · [embedcache](https://embedcache.skelfresearch.com) (local embedding cache) · [memista](https://memista.skelfresearch.com) (vector search for Rust)
+
+<sub>Released under MIT / Apache-2.0. © Skelf Research Limited.</sub>
