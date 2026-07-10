@@ -123,35 +123,72 @@ async fn process_search_results(search_results: Value, _index: Arc<Mutex<Index>>
     Ok(chunk_map_clone)
 }
 
-/// The main search endpoint.
-/// It takes a search query, retrieves search results, processes them, and returns a map of chunks.
-#[api_operation(summary = "Process a query and return processed content")]
-async fn search_and_index(
-    query: web::Query<SearchQuery>,
-) -> actix_web::Result<HttpResponse> {
-    let searxng_url = env::var("SEARXNG_URL").expect("SEARXNG_URL must be set");
+/// Performs a search using the Tavily API.
+///
+/// Sends a POST request to the Tavily /search endpoint and returns results
+/// normalised to the same `{results: [{url, ...}]}` shape used by SearxNG.
+async fn tavily_search(query: &str) -> Result<Value, actix_web::Error> {
+    let api_key = env::var("TAVILY_API_KEY")
+        .map_err(|_| actix_web::error::ErrorInternalServerError("TAVILY_API_KEY must be set"))?;
+
     let client = reqwest::Client::new();
+    let body = serde_json::json!({
+        "query": query,
+        "max_results": 10,
+        "search_depth": "basic"
+    });
 
-    let index: Arc<Mutex<Index>> = Arc::new(Mutex::new(create_index()));
-
-    debug!("Search results is being called");
-
-    let search_results: Value = client
-        .get(searxng_url)
-        .query(&[("q", &query.q), ("format", &"json".to_string())])
+    let response: Value = client
+        .post("https://api.tavily.com/search")
+        .header("Authorization", format!("Bearer {}", api_key))
+        .json(&body)
         .send()
         .await
         .map_err(actix_web::error::ErrorInternalServerError)?
         .json()
         .await
         .map_err(actix_web::error::ErrorInternalServerError)?;
-    
+
+    Ok(response)
+}
+
+/// The main search endpoint.
+/// It takes a search query, retrieves search results, processes them, and returns a map of chunks.
+#[api_operation(summary = "Process a query and return processed content")]
+async fn search_and_index(
+    query: web::Query<SearchQuery>,
+) -> actix_web::Result<HttpResponse> {
+    let search_provider = env::var("SEARCH_PROVIDER").unwrap_or_else(|_| "searxng".to_string());
+
+    let index: Arc<Mutex<Index>> = Arc::new(Mutex::new(create_index()));
+
+    debug!("Search results is being called (provider: {})", search_provider);
+
+    let search_results: Value = match search_provider.as_str() {
+        "tavily" => {
+            tavily_search(&query.q).await?
+        }
+        _ => {
+            let client = reqwest::Client::new();
+            let searxng_url = env::var("SEARXNG_URL").expect("SEARXNG_URL must be set");
+            client
+                .get(searxng_url)
+                .query(&[("q", &query.q), ("format", &"json".to_string())])
+                .send()
+                .await
+                .map_err(actix_web::error::ErrorInternalServerError)?
+                .json()
+                .await
+                .map_err(actix_web::error::ErrorInternalServerError)?
+        }
+    };
+
     debug!("Search results are in");
 
     let chunk_map = process_search_results(search_results, Arc::clone(&index))
         .await
         .map_err(actix_web::error::ErrorInternalServerError)?;
-    
+
     debug!("Processed search results");
 
     Ok(HttpResponse::Ok().json(chunk_map))
