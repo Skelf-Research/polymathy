@@ -33,7 +33,7 @@ Query → SearxNG → URLs → Content Processor → Semantic Chunks → You
 ## Quick Start
 
 ```bash
-git clone https://github.com/skelfresearch/polymathy.git
+git clone https://github.com/Skelf-Research/polymathy.git
 cd polymathy
 
 # Configure your services
@@ -109,7 +109,7 @@ polymathy = "0.2"
 ### From source
 
 ```bash
-cargo install --git https://github.com/skelfresearch/polymathy
+cargo install --git https://github.com/Skelf-Research/polymathy
 ```
 
 ### As a library
