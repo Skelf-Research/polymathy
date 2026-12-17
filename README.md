@@ -82,6 +82,8 @@ SERVER_PORT=8080
 | `PROCESSOR_URL` | Yes | Content processor endpoint |
 | `SERVER_HOST` | No | Defaults to `127.0.0.1` |
 | `SERVER_PORT` | No | Defaults to `8080` |
+| `SEARCH_PROVIDER` | No | `searxng` (default) or `tavily` |
+| `TAVILY_API_KEY` | With Tavily | API key, read only when `SEARCH_PROVIDER=tavily` |
 
 ## API
 

@@ -125,8 +125,9 @@ async fn process_search_results(search_results: Value, _index: Arc<Mutex<Index>>
 
 /// Performs a search using the Tavily API.
 ///
-/// Sends a POST request to the Tavily /search endpoint and returns results
-/// normalised to the same `{results: [{url, ...}]}` shape used by SearxNG.
+/// Sends a POST request to the Tavily /search endpoint and returns the raw
+/// response. Tavily already returns `results[].url`, which is all
+/// `process_search_results` reads, so no conversion is needed.
 async fn tavily_search(query: &str) -> Result<Value, actix_web::Error> {
     let api_key = env::var("TAVILY_API_KEY")
         .map_err(|_| actix_web::error::ErrorInternalServerError("TAVILY_API_KEY must be set"))?;
@@ -144,6 +145,8 @@ async fn tavily_search(query: &str) -> Result<Value, actix_web::Error> {
         .json(&body)
         .send()
         .await
+        .map_err(actix_web::error::ErrorInternalServerError)?
+        .error_for_status()
         .map_err(actix_web::error::ErrorInternalServerError)?
         .json()
         .await
@@ -168,7 +171,7 @@ async fn search_and_index(
         "tavily" => {
             tavily_search(&query.q).await?
         }
-        _ => {
+        "searxng" => {
             let client = reqwest::Client::new();
             let searxng_url = env::var("SEARXNG_URL").expect("SEARXNG_URL must be set");
             client
@@ -177,9 +180,17 @@ async fn search_and_index(
                 .send()
                 .await
                 .map_err(actix_web::error::ErrorInternalServerError)?
+                .error_for_status()
+                .map_err(actix_web::error::ErrorInternalServerError)?
                 .json()
                 .await
                 .map_err(actix_web::error::ErrorInternalServerError)?
+        }
+        other => {
+            return Err(actix_web::error::ErrorInternalServerError(format!(
+                "unknown SEARCH_PROVIDER '{}': expected searxng or tavily",
+                other
+            )));
         }
     };
 
