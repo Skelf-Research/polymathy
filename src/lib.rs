@@ -28,7 +28,7 @@
 //! ```
 //!
 //! Then use it in your code:
-//! ```rust
+//! ```rust,no_run
 //! use polymathy::run;
 //!
 //! #[tokio::main]
