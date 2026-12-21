@@ -165,6 +165,12 @@ mkdocs serve
 
 PRs welcome. Please run `cargo fmt` and `cargo clippy` before submitting.
 
+### Releasing
+
+1. Bump `version` in `Cargo.toml` and move the `## [Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section.
+2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The Release workflow creates the GitHub Release with that changelog section as its notes. It fails if the section is missing.
+
 ## License
 
 GPL-3.0 - See [LICENSE](LICENSE)
