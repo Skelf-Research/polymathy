@@ -8,7 +8,7 @@ license = "GPL-3.0-only"
 repository = "https://github.com/skelfresearch/polymathy"
 homepage = "https://github.com/skelfresearch/polymathy"
 documentation = "https://docs.skelfresearch.com/polymathy"
-authors = ["Dipankar Sarkar <me@dipankar.name>"]
+authors = ["Dipankar Sarkar <25072+dipankar@users.noreply.github.com>"]
 
 readme = "README.md"
 keywords = ["search", "semantic", "vector", "rag", "actix"]
