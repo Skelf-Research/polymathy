@@ -37,7 +37,7 @@ git clone https://github.com/Skelf-Research/polymathy.git
 cd polymathy
 
 # Configure your services
-cp sample.env .env
+cp .env.example .env
 # Edit .env with your SearxNG and processor URLs
 
 cargo run --release
