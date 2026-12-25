@@ -18,7 +18,7 @@ git clone https://github.com/skelfresearch/polymathy.git
 cd polymathy
 
 # Copy and configure environment
-cp sample.env .env
+cp .env.example .env
 # Edit .env with your settings
 
 # Build and run

@@ -2,3 +2,5 @@
 .fastembed_cache
 .env
 *.db
+.env.*
+!.env.example

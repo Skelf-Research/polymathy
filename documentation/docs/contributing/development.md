@@ -36,7 +36,7 @@ cargo test
 Copy the sample environment file:
 
 ```bash
-cp sample.env .env
+cp .env.example .env
 ```
 
 Edit `.env` with your local settings:

@@ -18,10 +18,10 @@ SERVER_HOST=127.0.0.1
 SERVER_PORT=8080
 ```
 
-!!! tip "Using sample.env"
-    You can copy `sample.env` as a starting point:
+!!! tip "Using .env.example"
+    You can copy `.env.example` as a starting point:
     ```bash
-    cp sample.env .env
+    cp .env.example .env
     ```
 
 ## 2. Start the Service

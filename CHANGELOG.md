@@ -16,6 +16,9 @@ No version has been tagged in this repository yet (0.2.0 is published on crates.
 - Configuration through environment variables or a `.env` file.
 - Usable as a library as well as a service.
 
+### Changed
+- `sample.env` is now `.env.example`, with a localhost SearxNG URL; the local `.env` file is no longer tracked in git.
+
 ### Fixed
 - HTTP errors from the search provider are now reported as errors, and an unknown `SEARCH_PROVIDER` gives a clear error.
 - The crate doctest no longer starts the server.
